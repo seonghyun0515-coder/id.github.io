@@ -1,0 +1,1219 @@
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>3D Baccarat - Premium Casino</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&display=swap');
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Orbitron', sans-serif;
+            background: #050a08;
+            overflow: hidden;
+        }
+
+        #game-container {
+            width: 100vw;
+            height: 100vh;
+            position: relative;
+        }
+
+        canvas {
+            display: block;
+        }
+
+        .bg-particles {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            overflow: hidden;
+            z-index: 0;
+        }
+
+        .particle {
+            position: absolute;
+            width: 4px;
+            height: 4px;
+            background: rgba(255, 215, 0, 0.3);
+            border-radius: 50%;
+            animation: float 15s infinite;
+        }
+
+        @keyframes float {
+
+            0%,
+            100% {
+                transform: translateY(100vh);
+                opacity: 0;
+            }
+
+            10%,
+            90% {
+                opacity: 1;
+            }
+
+            100% {
+                transform: translateY(-100vh);
+            }
+        }
+
+        .ui-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 10;
+        }
+
+        .glow-box {
+            background: linear-gradient(145deg, rgba(0, 20, 10, 0.95), rgba(0, 40, 20, 0.9));
+            border: 2px solid transparent;
+            position: relative;
+        }
+
+        .glow-box::before {
+            content: '';
+            position: absolute;
+            top: -2px;
+            left: -2px;
+            right: -2px;
+            bottom: -2px;
+            background: linear-gradient(45deg, #ffd700, #ff6b00, #ffd700);
+            border-radius: inherit;
+            z-index: -1;
+            animation: glowRotate 3s linear infinite;
+            background-size: 400% 400%;
+        }
+
+        @keyframes glowRotate {
+            0% {
+                background-position: 0% 50%;
+            }
+
+            100% {
+                background-position: 400% 50%;
+            }
+        }
+
+        .top-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            padding: 20px 30px;
+            pointer-events: all;
+        }
+
+        .balance-display {
+            padding: 20px 35px;
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            backdrop-filter: blur(20px);
+        }
+
+        .balance-icon {
+            font-size: 40px;
+            animation: coinSpin 2s ease-in-out infinite;
+        }
+
+        @keyframes coinSpin {
+
+            0%,
+            100% {
+                transform: rotateY(0deg);
+            }
+
+            50% {
+                transform: rotateY(180deg);
+            }
+        }
+
+        .balance-label {
+            color: #8fa;
+            font-size: 12px;
+            letter-spacing: 3px;
+        }
+
+        .balance-amount {
+            color: #ffd700;
+            font-size: 32px;
+            font-weight: 900;
+            text-shadow: 0 0 20px rgba(255, 215, 0, 0.8);
+        }
+
+        .game-info {
+            padding: 15px 25px;
+            border-radius: 15px;
+            text-align: center;
+            backdrop-filter: blur(20px);
+        }
+
+        .round-number {
+            font-size: 11px;
+            color: #6a8;
+            letter-spacing: 2px;
+        }
+
+        .game-status {
+            font-size: 16px;
+            font-weight: bold;
+            color: #4f9;
+            margin-top: 5px;
+        }
+
+        /* Dealer Section */
+        .dealer-section {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -70%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            pointer-events: none;
+        }
+
+        .dealer-container {
+            width: 160px;
+            height: 160px;
+            border-radius: 50%;
+            overflow: hidden;
+            border: 4px solid #ffd700;
+            box-shadow: 0 0 40px rgba(255, 215, 0, 0.5), 0 0 80px rgba(255, 215, 0, 0.2);
+            animation: dealerGlow 3s ease-in-out infinite;
+        }
+
+        @keyframes dealerGlow {
+
+            0%,
+            100% {
+                box-shadow: 0 0 40px rgba(255, 215, 0, 0.5);
+            }
+
+            50% {
+                box-shadow: 0 0 60px rgba(255, 215, 0, 0.8);
+            }
+        }
+
+        .dealer-img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .dealer-name {
+            color: #ffd700;
+            font-size: 14px;
+            margin-top: 10px;
+            letter-spacing: 3px;
+            text-shadow: 0 0 10px rgba(255, 215, 0, 0.5);
+        }
+
+        .dealer-speech {
+            background: rgba(0, 0, 0, 0.8);
+            color: #fff;
+            padding: 12px 24px;
+            border-radius: 20px;
+            margin-top: 12px;
+            font-size: 14px;
+            max-width: 280px;
+            text-align: center;
+            border: 1px solid #4a9;
+            animation: fadeInUp 0.5s ease-out;
+            font-family: 'Segoe UI', sans-serif;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+        }
+
+        .dealer-dealing {
+            animation: dealerAction 0.5s ease-in-out;
+        }
+
+        @keyframes dealerAction {
+
+            0%,
+            100% {
+                transform: scale(1);
+            }
+
+            50% {
+                transform: scale(1.08);
+            }
+        }
+
+        /* Rules Panel - Right Middle */
+        .rules-sidebar {
+            position: absolute;
+            right: 20px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 260px;
+            pointer-events: all;
+            background: linear-gradient(145deg, rgba(20, 10, 40, 0.95), rgba(40, 20, 80, 0.9));
+            border-radius: 20px;
+            border: 2px solid #a855f7;
+            padding: 20px;
+            box-shadow: 0 0 40px rgba(168, 85, 247, 0.4);
+            backdrop-filter: blur(20px);
+            max-height: 65vh;
+            overflow-y: auto;
+        }
+
+        .rules-sidebar::-webkit-scrollbar {
+            width: 5px;
+        }
+
+        .rules-sidebar::-webkit-scrollbar-thumb {
+            background: #a855f7;
+            border-radius: 5px;
+        }
+
+        .rules-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid rgba(168, 85, 247, 0.3);
+        }
+
+        .rules-header h3 {
+            color: #ffd700;
+            font-size: 14px;
+            letter-spacing: 2px;
+            margin: 0;
+        }
+
+        .rules-section {
+            margin-bottom: 12px;
+        }
+
+        .rules-section h4 {
+            color: #a855f7;
+            font-size: 11px;
+            margin-bottom: 6px;
+            letter-spacing: 1px;
+        }
+
+        .rules-section p,
+        .rules-section li {
+            color: #d1d5db;
+            font-size: 10px;
+            line-height: 1.5;
+            margin: 3px 0;
+            font-family: 'Segoe UI', sans-serif;
+        }
+
+        .rules-section ul {
+            padding-left: 12px;
+            list-style: none;
+        }
+
+        .rules-section li::before {
+            content: '•';
+            color: #a855f7;
+            margin-right: 6px;
+        }
+
+        .payout-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 6px;
+        }
+
+        .payout-table td {
+            padding: 5px 6px;
+            font-size: 10px;
+            color: #fff;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            font-family: 'Segoe UI', sans-serif;
+        }
+
+        .payout-table td:last-child {
+            color: #ffd700;
+            text-align: right;
+        }
+
+        /* History Panel */
+        .history-panel {
+            position: absolute;
+            left: 20px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: linear-gradient(145deg, rgba(0, 30, 20, 0.9), rgba(0, 50, 30, 0.8));
+            padding: 20px;
+            border-radius: 20px;
+            border: 2px solid #2a5;
+            backdrop-filter: blur(20px);
+        }
+
+        .history-title {
+            color: #4f9;
+            font-size: 11px;
+            margin-bottom: 15px;
+            text-align: center;
+            letter-spacing: 3px;
+        }
+
+        .history-grid {
+            display: grid;
+            grid-template-columns: repeat(6, 1fr);
+            gap: 6px;
+        }
+
+        .history-dot {
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            box-shadow: 0 0 10px currentColor;
+        }
+
+        .dot-player {
+            background: linear-gradient(145deg, #3b82f6, #1d4ed8);
+        }
+
+        .dot-banker {
+            background: linear-gradient(145deg, #ef4444, #b91c1c);
+        }
+
+        .dot-tie {
+            background: linear-gradient(145deg, #22c55e, #15803d);
+        }
+
+        /* Cards Display */
+        .cards-display {
+            position: absolute;
+            top: 55%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            display: flex;
+            gap: 200px;
+            pointer-events: none;
+        }
+
+        .hand {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .hand-label {
+            font-size: 18px;
+            color: #fff;
+            font-weight: bold;
+            letter-spacing: 5px;
+        }
+
+        .hand-score {
+            font-size: 56px;
+            font-weight: 900;
+            padding: 12px 35px;
+            border-radius: 20px;
+            min-width: 100px;
+            text-align: center;
+        }
+
+        .player-score {
+            color: #3b82f6;
+            background: linear-gradient(145deg, rgba(59, 130, 246, 0.3), rgba(29, 78, 216, 0.2));
+            border: 3px solid rgba(59, 130, 246, 0.5);
+        }
+
+        .banker-score {
+            color: #ef4444;
+            background: linear-gradient(145deg, rgba(239, 68, 68, 0.3), rgba(185, 28, 28, 0.2));
+            border: 3px solid rgba(239, 68, 68, 0.5);
+        }
+
+        .cards-row {
+            display: flex;
+            gap: 12px;
+            perspective: 1000px;
+        }
+
+        .card-3d {
+            width: 65px;
+            height: 95px;
+            background: linear-gradient(145deg, #fff, #e8e8e8);
+            border-radius: 10px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            font-size: 26px;
+            font-weight: bold;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            animation: cardDeal3D 0.6s ease-out;
+        }
+
+        @keyframes cardDeal3D {
+            0% {
+                transform: translateY(-300px) translateX(100px) rotateX(180deg) rotateY(180deg) scale(0.3);
+                opacity: 0;
+            }
+
+            50% {
+                transform: translateY(-100px) rotateX(90deg) rotateY(90deg) scale(0.7);
+            }
+
+            100% {
+                transform: translateY(0) rotateX(0) rotateY(0) scale(1);
+                opacity: 1;
+            }
+        }
+
+        .card-suit {
+            font-size: 18px;
+        }
+
+        /* Betting Panel */
+        .betting-panel {
+            position: absolute;
+            bottom: 25px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 20px;
+            pointer-events: all;
+        }
+
+        .chip-selector {
+            display: flex;
+            gap: 12px;
+            background: linear-gradient(145deg, rgba(0, 20, 10, 0.95), rgba(0, 40, 20, 0.9));
+            padding: 15px 30px;
+            border-radius: 50px;
+            backdrop-filter: blur(20px);
+            border: 2px solid rgba(255, 215, 0, 0.3);
+        }
+
+        .chip {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 12px;
+            border: 4px dashed rgba(255, 255, 255, 0.4);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.5);
+        }
+
+        .chip:hover {
+            transform: translateY(-12px) scale(1.1);
+        }
+
+        .chip.selected {
+            transform: translateY(-12px) scale(1.15);
+            animation: chipGlow 1s ease-in-out infinite;
+        }
+
+        @keyframes chipGlow {
+
+            0%,
+            100% {
+                box-shadow: 0 8px 25px rgba(0, 0, 0, 0.5), 0 0 20px currentColor;
+            }
+
+            50% {
+                box-shadow: 0 8px 25px rgba(0, 0, 0, 0.5), 0 0 35px currentColor;
+            }
+        }
+
+        .chip-10 {
+            background: linear-gradient(145deg, #3b82f6, #1d4ed8);
+            color: #fff;
+        }
+
+        .chip-50 {
+            background: linear-gradient(145deg, #22c55e, #15803d);
+            color: #fff;
+        }
+
+        .chip-100 {
+            background: linear-gradient(145deg, #ef4444, #b91c1c);
+            color: #fff;
+        }
+
+        .chip-500 {
+            background: linear-gradient(145deg, #a855f7, #7c3aed);
+            color: #fff;
+        }
+
+        .chip-1000 {
+            background: linear-gradient(145deg, #f59e0b, #d97706);
+            color: #000;
+        }
+
+        .bet-areas {
+            display: flex;
+            gap: 20px;
+        }
+
+        .bet-area {
+            width: 160px;
+            height: 100px;
+            border-radius: 18px;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s;
+            border: 3px solid transparent;
+            backdrop-filter: blur(10px);
+        }
+
+        .bet-area:hover {
+            transform: scale(1.08) translateY(-8px);
+        }
+
+        .bet-area.has-bet {
+            animation: betPulse 2s ease-in-out infinite;
+        }
+
+        @keyframes betPulse {
+
+            0%,
+            100% {
+                box-shadow: 0 0 25px currentColor;
+            }
+
+            50% {
+                box-shadow: 0 0 45px currentColor;
+            }
+        }
+
+        .bet-player {
+            background: linear-gradient(145deg, rgba(59, 130, 246, 0.4), rgba(29, 78, 216, 0.3));
+            border-color: rgba(59, 130, 246, 0.6);
+            color: #3b82f6;
+        }
+
+        .bet-tie {
+            background: linear-gradient(145deg, rgba(34, 197, 94, 0.4), rgba(21, 128, 61, 0.3));
+            border-color: rgba(34, 197, 94, 0.6);
+            color: #22c55e;
+        }
+
+        .bet-banker {
+            background: linear-gradient(145deg, rgba(239, 68, 68, 0.4), rgba(185, 28, 28, 0.3));
+            border-color: rgba(239, 68, 68, 0.6);
+            color: #ef4444;
+        }
+
+        .bet-label {
+            font-size: 16px;
+            font-weight: bold;
+            color: #fff;
+        }
+
+        .bet-payout {
+            font-size: 10px;
+            color: #aaa;
+            margin-top: 4px;
+        }
+
+        .bet-amount {
+            font-size: 20px;
+            color: #ffd700;
+            font-weight: bold;
+            margin-top: 6px;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 15px;
+        }
+
+        .action-btn {
+            padding: 16px 45px;
+            font-size: 15px;
+            font-weight: bold;
+            border: none;
+            border-radius: 30px;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .deal-btn {
+            background: linear-gradient(145deg, #ffd700, #ff8c00);
+            color: #000;
+            box-shadow: 0 10px 30px rgba(255, 215, 0, 0.5);
+        }
+
+        .deal-btn:hover:not(:disabled) {
+            transform: translateY(-5px) scale(1.05);
+        }
+
+        .deal-btn:disabled {
+            background: #444;
+            color: #666;
+            cursor: not-allowed;
+            box-shadow: none;
+        }
+
+        .clear-btn {
+            background: linear-gradient(145deg, #374151, #1f2937);
+            color: #9ca3af;
+        }
+
+        .new-round-btn {
+            background: linear-gradient(145deg, #22c55e, #15803d);
+            color: #fff;
+            box-shadow: 0 10px 30px rgba(34, 197, 94, 0.5);
+        }
+
+        /* Result Modal */
+        .result-modal {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle, rgba(0, 0, 0, 0.85) 0%, rgba(0, 0, 0, 0.98) 100%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 100;
+            pointer-events: all;
+        }
+
+        .result-modal.hidden {
+            display: none;
+        }
+
+        .result-text {
+            font-size: 72px;
+            font-weight: 900;
+            margin-bottom: 20px;
+            animation: resultPulse 1.5s ease-in-out infinite;
+        }
+
+        @keyframes resultPulse {
+
+            0%,
+            100% {
+                transform: scale(1);
+            }
+
+            50% {
+                transform: scale(1.05);
+            }
+        }
+
+        .result-player {
+            color: #3b82f6;
+            text-shadow: 0 0 50px #3b82f6;
+        }
+
+        .result-banker {
+            color: #ef4444;
+            text-shadow: 0 0 50px #ef4444;
+        }
+
+        .result-tie {
+            color: #22c55e;
+            text-shadow: 0 0 50px #22c55e;
+        }
+
+        .result-win {
+            color: #ffd700;
+            font-size: 40px;
+            margin-bottom: 40px;
+        }
+
+        .result-loss {
+            color: #ef4444;
+            font-size: 40px;
+            margin-bottom: 40px;
+        }
+    </style>
+</head>
+
+<body>
+    <div id="game-container">
+        <div class="bg-particles" id="particles"></div>
+
+        <div class="ui-overlay">
+            <div class="top-bar">
+                <div class="balance-display glow-box">
+                    <div class="balance-icon">💰</div>
+                    <div>
+                        <div class="balance-label">YOUR BALANCE</div>
+                        <div class="balance-amount">$<span id="balance">10000</span></div>
+                    </div>
+                </div>
+                <div class="game-info glow-box">
+                    <div class="round-number">🎲 ROUND #<span id="round-num">1</span></div>
+                    <div class="game-status" id="game-status">PLACE YOUR BETS</div>
+                </div>
+            </div>
+
+            <!-- Dealer Section with Generated Image -->
+            <div class="dealer-section" id="dealer-section">
+                <div class="dealer-container" id="dealer-container">
+                    <img src="C:/Users/Admin/.gemini/antigravity/brain/0028462a-defe-44dd-ab74-8f1122dd6352/casino_dealer_1767501394339.png"
+                        class="dealer-img" alt="Dealer">
+                </div>
+                <div class="dealer-name">✨ DEALER LUNA ✨</div>
+                <div class="dealer-speech" id="dealer-speech">안녕하세요! 베팅을 해주세요~ 💫</div>
+            </div>
+
+            <!-- Rules Sidebar - Right Middle -->
+            <div class="rules-sidebar">
+                <div class="rules-header">
+                    <span style="font-size:20px;">📖</span>
+                    <h3>RULES</h3>
+                </div>
+
+                <div class="rules-section">
+                    <h4>🎯 목표</h4>
+                    <p>9에 가장 가까운 쪽 예측</p>
+                </div>
+
+                <div class="rules-section">
+                    <h4>🃏 카드 점수</h4>
+                    <ul>
+                        <li>A = 1점</li>
+                        <li>2~9 = 숫자 그대로</li>
+                        <li>10, J, Q, K = 0점</li>
+                    </ul>
+                    <p style="color:#ffd700; margin-top:6px;">※ 10 이상 → 일의 자리만</p>
+                </div>
+
+                <div class="rules-section">
+                    <h4>📋 세 번째 카드</h4>
+                    <p><strong style="color:#3b82f6;">플레이어:</strong> 0~5 → 추가</p>
+                    <p><strong style="color:#ef4444;">뱅커:</strong> 규칙에 따라</p>
+                </div>
+
+                <div class="rules-section">
+                    <h4>💰 배당률</h4>
+                    <table class="payout-table">
+                        <tr>
+                            <td>👤 플레이어</td>
+                            <td>1:1</td>
+                        </tr>
+                        <tr>
+                            <td>🏦 뱅커</td>
+                            <td>0.95:1</td>
+                        </tr>
+                        <tr>
+                            <td>🤝 타이</td>
+                            <td>8:1</td>
+                        </tr>
+                    </table>
+                </div>
+            </div>
+
+            <div class="history-panel">
+                <div class="history-title">📊 HISTORY</div>
+                <div class="history-grid" id="history-grid"></div>
+            </div>
+
+            <div class="cards-display" id="cards-display" style="display:none;">
+                <div class="hand">
+                    <div class="hand-label" style="color:#3b82f6;">👤 PLAYER</div>
+                    <div class="hand-score player-score" id="player-score">0</div>
+                    <div class="cards-row" id="player-cards"></div>
+                </div>
+                <div class="hand">
+                    <div class="hand-label" style="color:#ef4444;">🏦 BANKER</div>
+                    <div class="hand-score banker-score" id="banker-score">0</div>
+                    <div class="cards-row" id="banker-cards"></div>
+                </div>
+            </div>
+
+            <div class="betting-panel" id="betting-panel">
+                <div class="chip-selector">
+                    <div class="chip chip-10 selected" onclick="selectChip(10)">$10</div>
+                    <div class="chip chip-50" onclick="selectChip(50)">$50</div>
+                    <div class="chip chip-100" onclick="selectChip(100)">$100</div>
+                    <div class="chip chip-500" onclick="selectChip(500)">$500</div>
+                    <div class="chip chip-1000" onclick="selectChip(1000)">$1K</div>
+                </div>
+                <div class="bet-areas">
+                    <div class="bet-area bet-player" onclick="placeBet('player')">
+                        <div class="bet-label">👤 PLAYER</div>
+                        <div class="bet-payout">PAYS 1:1</div>
+                        <div class="bet-amount" id="bet-player">$0</div>
+                    </div>
+                    <div class="bet-area bet-tie" onclick="placeBet('tie')">
+                        <div class="bet-label">🤝 TIE</div>
+                        <div class="bet-payout">PAYS 8:1</div>
+                        <div class="bet-amount" id="bet-tie">$0</div>
+                    </div>
+                    <div class="bet-area bet-banker" onclick="placeBet('banker')">
+                        <div class="bet-label">🏦 BANKER</div>
+                        <div class="bet-payout">PAYS 0.95:1</div>
+                        <div class="bet-amount" id="bet-banker">$0</div>
+                    </div>
+                </div>
+                <div class="action-buttons">
+                    <button class="action-btn clear-btn" onclick="clearBets()">🗑️ CLEAR</button>
+                    <button class="action-btn deal-btn" id="deal-btn" onclick="deal()" disabled>🎴 DEAL</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="result-modal hidden" id="result-modal">
+            <div class="result-text" id="result-text">PLAYER WINS!</div>
+            <div id="result-winnings"></div>
+            <button class="action-btn new-round-btn" onclick="newRound()">🔄 NEW ROUND</button>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script>
+        function createParticles() {
+            const container = document.getElementById('particles');
+            for (let i = 0; i < 40; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'particle';
+                particle.style.left = Math.random() * 100 + '%';
+                particle.style.animationDelay = Math.random() * 15 + 's';
+                particle.style.animationDuration = (10 + Math.random() * 10) + 's';
+                container.appendChild(particle);
+            }
+        }
+        createParticles();
+
+        let balance = 10000;
+        let bets = { player: 0, tie: 0, banker: 0 };
+        let selectedChip = 10;
+        let roundNum = 1;
+        let history = [];
+        let deck = [];
+        let scene, camera, renderer;
+
+        const suits = ['♠', '♥', '♦', '♣'];
+        const ranks = ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'];
+        const suitColors = { '♠': '#1a1a1a', '♥': '#e74c3c', '♦': '#e74c3c', '♣': '#1a1a1a' };
+
+        const dealerMessages = {
+            welcome: ['안녕하세요! 베팅을 해주세요~ 💫', '어서오세요! 행운을 빌어요 ✨', '오늘의 운을 시험해볼까요? 🎲'],
+            dealing: ['자, 카드를 나눠드릴게요~ 🎴', '시작합니다! 행운을 빌어요~', '두근두근! 결과가 궁금하네요 💕'],
+            playerWin: ['축하해요! 플레이어 승리~ 🎉', '대단해요! 이기셨네요! ✨', '와~ 멋져요! 플레이어 승!'],
+            bankerWin: ['아쉽네요~ 뱅커가 이겼어요 😊', '다음엔 꼭 이길 거예요!', '뱅커 승이에요~ 힘내세요!'],
+            tie: ['무승부예요! 드문 결과네요 🤝', '타이! 베팅 금액 돌려드릴게요~', '같은 점수! 타이입니다!'],
+            bigWin: ['대박!! 정말 대단해요!! 🎊🎉', '와우!! 큰 승리 축하해요!! 💖', '엄청나네요!! 오늘 운이 좋으시네요!']
+        };
+
+        function setDealerMessage(type) {
+            const messages = dealerMessages[type];
+            const msg = messages[Math.floor(Math.random() * messages.length)];
+            document.getElementById('dealer-speech').textContent = msg;
+            document.getElementById('dealer-container').classList.add('dealer-dealing');
+            setTimeout(() => document.getElementById('dealer-container').classList.remove('dealer-dealing'), 500);
+        }
+
+        function init3D() {
+            scene = new THREE.Scene();
+            scene.background = new THREE.Color(0x050a08);
+            scene.fog = new THREE.FogExp2(0x050a08, 0.02);
+
+            camera = new THREE.PerspectiveCamera(50, window.innerWidth / window.innerHeight, 0.1, 1000);
+            camera.position.set(0, 14, 10);
+            camera.lookAt(0, 0, 0);
+
+            renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            renderer.shadowMap.enabled = true;
+            document.getElementById('game-container').insertBefore(renderer.domElement, document.querySelector('.bg-particles'));
+
+            scene.add(new THREE.AmbientLight(0x203020, 0.4));
+            const mainLight = new THREE.SpotLight(0xffffff, 1.2);
+            mainLight.position.set(0, 25, 0);
+            mainLight.castShadow = true;
+            scene.add(mainLight);
+
+            createTable();
+            animate3D();
+        }
+
+        function createTable() {
+            const tableGeo = new THREE.CylinderGeometry(9, 9, 0.6, 64);
+            const tableMat = new THREE.MeshStandardMaterial({ color: 0x0d5530, roughness: 0.7, metalness: 0.15 });
+            const table = new THREE.Mesh(tableGeo, tableMat);
+            table.position.y = -0.3;
+            table.receiveShadow = true;
+            scene.add(table);
+
+            const edgeGeo = new THREE.TorusGeometry(9, 0.4, 16, 64);
+            const edgeMat = new THREE.MeshStandardMaterial({ color: 0xffd700, roughness: 0.3, metalness: 0.8 });
+            const edge = new THREE.Mesh(edgeGeo, edgeMat);
+            edge.rotation.x = Math.PI / 2;
+            scene.add(edge);
+        }
+
+        let animationTime = 0;
+        function animate3D() {
+            requestAnimationFrame(animate3D);
+            animationTime += 0.01;
+            camera.position.x = Math.sin(animationTime * 0.2) * 0.3;
+            camera.lookAt(0, 0, 0);
+            renderer.render(scene, camera);
+        }
+
+        function createDeck() {
+            deck = [];
+            for (let d = 0; d < 8; d++) {
+                for (let suit of suits) {
+                    for (let rank of ranks) {
+                        deck.push({ rank, suit });
+                    }
+                }
+            }
+            for (let i = deck.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [deck[i], deck[j]] = [deck[j], deck[i]];
+            }
+        }
+
+        function drawCard() {
+            if (deck.length < 20) createDeck();
+            return deck.pop();
+        }
+
+        function getCardValue(card) {
+            if (['10', 'J', 'Q', 'K'].includes(card.rank)) return 0;
+            if (card.rank === 'A') return 1;
+            return parseInt(card.rank);
+        }
+
+        function getHandTotal(cards) {
+            return cards.reduce((sum, card) => sum + getCardValue(card), 0) % 10;
+        }
+
+        function selectChip(value) {
+            selectedChip = value;
+            document.querySelectorAll('.chip').forEach(c => c.classList.remove('selected'));
+            document.querySelector(`.chip-${value}`).classList.add('selected');
+        }
+
+        function placeBet(type) {
+            if (selectedChip > balance) return;
+            bets[type] += selectedChip;
+            balance -= selectedChip;
+            updateUI();
+        }
+
+        function clearBets() {
+            balance += bets.player + bets.tie + bets.banker;
+            bets = { player: 0, tie: 0, banker: 0 };
+            updateUI();
+        }
+
+        function updateUI() {
+            document.getElementById('balance').textContent = balance.toLocaleString();
+            document.getElementById('bet-player').textContent = '$' + bets.player.toLocaleString();
+            document.getElementById('bet-tie').textContent = '$' + bets.tie.toLocaleString();
+            document.getElementById('bet-banker').textContent = '$' + bets.banker.toLocaleString();
+
+            document.querySelectorAll('.bet-area').forEach(area => {
+                const type = area.classList.contains('bet-player') ? 'player' :
+                    area.classList.contains('bet-tie') ? 'tie' : 'banker';
+                area.classList.toggle('has-bet', bets[type] > 0);
+            });
+
+            document.getElementById('deal-btn').disabled = !(bets.player > 0 || bets.tie > 0 || bets.banker > 0);
+        }
+
+        function deal() {
+            setDealerMessage('dealing');
+            document.getElementById('game-status').textContent = 'DEALING...';
+            document.getElementById('betting-panel').style.pointerEvents = 'none';
+            document.getElementById('cards-display').style.display = 'flex';
+            document.getElementById('dealer-section').style.transform = 'translate(-50%, -90%)';
+
+            document.getElementById('player-cards').innerHTML = '';
+            document.getElementById('banker-cards').innerHTML = '';
+
+            const playerCards = [drawCard(), drawCard()];
+            const bankerCards = [drawCard(), drawCard()];
+
+            let playerTotal = getHandTotal(playerCards);
+            let bankerTotal = getHandTotal(bankerCards);
+
+            setTimeout(() => displayCard(playerCards[0], 'player', 0), 500);
+            setTimeout(() => displayCard(bankerCards[0], 'banker', 0), 1000);
+            setTimeout(() => displayCard(playerCards[1], 'player', 1), 1500);
+            setTimeout(() => displayCard(bankerCards[1], 'banker', 1), 2000);
+
+            setTimeout(() => {
+                document.getElementById('player-score').textContent = playerTotal;
+                document.getElementById('banker-score').textContent = bankerTotal;
+            }, 2100);
+
+            const hasNatural = playerTotal >= 8 || bankerTotal >= 8;
+            let delay = 2500;
+
+            if (!hasNatural) {
+                let playerThird = null;
+                if (playerTotal <= 5) {
+                    playerThird = drawCard();
+                    playerCards.push(playerThird);
+                    setTimeout(() => {
+                        displayCard(playerThird, 'player', 2);
+                        playerTotal = getHandTotal(playerCards);
+                        document.getElementById('player-score').textContent = playerTotal;
+                    }, delay);
+                    delay += 700;
+                }
+
+                if (checkBankerThirdCard(bankerTotal, playerThird)) {
+                    const bankerThird = drawCard();
+                    bankerCards.push(bankerThird);
+                    setTimeout(() => {
+                        displayCard(bankerThird, 'banker', 2);
+                        bankerTotal = getHandTotal(bankerCards);
+                        document.getElementById('banker-score').textContent = bankerTotal;
+                    }, delay);
+                    delay += 700;
+                }
+            }
+
+            setTimeout(() => {
+                playerTotal = getHandTotal(playerCards);
+                bankerTotal = getHandTotal(bankerCards);
+                determineWinner(playerTotal, bankerTotal);
+            }, delay + 1000);
+        }
+
+        function checkBankerThirdCard(bankerTotal, playerThirdCard) {
+            if (!playerThirdCard) return bankerTotal <= 5;
+            const v = getCardValue(playerThirdCard);
+            if (bankerTotal <= 2) return true;
+            if (bankerTotal === 3) return v !== 8;
+            if (bankerTotal === 4) return v >= 2 && v <= 7;
+            if (bankerTotal === 5) return v >= 4 && v <= 7;
+            if (bankerTotal === 6) return v === 6 || v === 7;
+            return false;
+        }
+
+        function displayCard(card, hand, index) {
+            const container = document.getElementById(`${hand}-cards`);
+            const cardEl = document.createElement('div');
+            cardEl.className = 'card-3d';
+            cardEl.style.color = suitColors[card.suit];
+            cardEl.innerHTML = `<div>${card.rank}</div><div class="card-suit">${card.suit}</div>`;
+            container.appendChild(cardEl);
+
+            document.getElementById('dealer-container').classList.add('dealer-dealing');
+            setTimeout(() => document.getElementById('dealer-container').classList.remove('dealer-dealing'), 300);
+        }
+
+        function determineWinner(playerTotal, bankerTotal) {
+            let winner, resultText, winnings = 0;
+
+            if (playerTotal > bankerTotal) {
+                winner = 'player'; resultText = '👤 PLAYER WINS!';
+                if (bets.player > 0) winnings = bets.player * 2;
+                setDealerMessage('playerWin');
+            } else if (bankerTotal > playerTotal) {
+                winner = 'banker'; resultText = '🏦 BANKER WINS!';
+                if (bets.banker > 0) winnings = bets.banker * 1.95;
+                setDealerMessage('bankerWin');
+            } else {
+                winner = 'tie'; resultText = '🤝 TIE!';
+                if (bets.tie > 0) winnings = bets.tie * 9;
+                winnings += bets.player + bets.banker;
+                setDealerMessage('tie');
+            }
+
+            history.unshift(winner);
+            if (history.length > 30) history.pop();
+            updateHistory();
+
+            const totalBet = bets.player + bets.tie + bets.banker;
+            balance += Math.floor(winnings);
+            const profit = Math.floor(winnings) - totalBet;
+
+            if (profit > 500) setDealerMessage('bigWin');
+
+            const resultEl = document.getElementById('result-text');
+            resultEl.textContent = resultText;
+            resultEl.className = 'result-text result-' + winner;
+
+            const winningsEl = document.getElementById('result-winnings');
+            if (profit > 0) {
+                winningsEl.textContent = `🎉 +$${profit.toLocaleString()} WIN!`;
+                winningsEl.className = 'result-win';
+            } else if (profit < 0) {
+                winningsEl.textContent = `😢 -$${Math.abs(profit).toLocaleString()} LOSS`;
+                winningsEl.className = 'result-loss';
+            } else {
+                winningsEl.textContent = '↔️ PUSH'; winningsEl.className = 'result-win';
+            }
+
+            document.getElementById('result-modal').classList.remove('hidden');
+            updateUI();
+        }
+
+        function updateHistory() {
+            const grid = document.getElementById('history-grid');
+            grid.innerHTML = '';
+            history.slice(0, 30).forEach(result => {
+                const dot = document.createElement('div');
+                dot.className = 'history-dot dot-' + result;
+                grid.appendChild(dot);
+            });
+        }
+
+        function newRound() {
+            roundNum++;
+            document.getElementById('round-num').textContent = roundNum;
+            document.getElementById('game-status').textContent = 'PLACE YOUR BETS';
+            document.getElementById('result-modal').classList.add('hidden');
+            document.getElementById('cards-display').style.display = 'none';
+            document.getElementById('betting-panel').style.pointerEvents = 'all';
+            document.getElementById('dealer-section').style.transform = 'translate(-50%, -70%)';
+            bets = { player: 0, tie: 0, banker: 0 };
+            setDealerMessage('welcome');
+            updateUI();
+        }
+
+        window.addEventListener('resize', () => {
+            if (renderer) {
+                camera.aspect = window.innerWidth / window.innerHeight;
+                camera.updateProjectionMatrix();
+                renderer.setSize(window.innerWidth, window.innerHeight);
+            }
+        });
+
+        createDeck();
+        init3D();
+        updateUI();
+    </script>
+</body>
+
+</html>
